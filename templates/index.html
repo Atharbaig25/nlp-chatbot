@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #1a1a2e;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 { font-size: 20px; }
+        .header p  { font-size: 13px; opacity: 0.7; margin-top: 4px; }
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .user {
+            background: #1a1a2e;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .bot {
+            background: #f0f2f5;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .confidence {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        .input-area {
+            display: flex;
+            padding: 16px;
+            gap: 10px;
+            border-top: 1px solid #eee;
+        }
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #1a1a2e; }
+        button {
+            padding: 12px 24px;
+            background: #1a1a2e;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover { background: #2d2d5e; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>AI ML Chatbot</h1>
+        <p>Ask me anything about Machine Learning and AI</p>
+    </div>
+    <div class="chat-box" id="chat-box">
+        <div class="message bot">
+            Hello! I am an AI chatbot built with Python and
+            HuggingFace Transformers. Ask me anything about
+            machine learning and data science!
+        </div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="user-input"
+               placeholder="Ask about ML, AI, Python..."
+               onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    const input   = document.getElementById('user-input');
+    const chatBox = document.getElementById('chat-box');
+    const message = input.value.trim();
+    if (!message) return;
+
+    chatBox.innerHTML += `
+        <div class="message user">${message}</div>`;
+    input.value = '';
+
+    fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message })
+    })
+    .then(r => r.json())
+    .then(data => {
+        chatBox.innerHTML += `
+            <div class="message bot">
+                ${data.response}
+                <div class="confidence">
+                    Confidence: ${data.confidence}%
+                </div>
+            </div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+}
+</script>
+</body>
+</html>
